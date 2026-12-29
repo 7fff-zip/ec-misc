@@ -1,0 +1,1474 @@
+% Build twice with pdflatex full2-rank9-extended.tex.  The source is self-contained.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,left=1in,right=1in,top=0.95in,bottom=0.97in,
+            headheight=22pt,headsep=17pt,footskip=34pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,array,tabularx}
+\usepackage{fancyhdr,fancyvrb,upquote}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\definecolor{Ink}{HTML}{172737}
+\definecolor{Night}{HTML}{102D46}
+\definecolor{Teal}{HTML}{006B68}
+\definecolor{Sea}{HTML}{00817B}
+\definecolor{Rust}{HTML}{A04621}
+\definecolor{Slate}{HTML}{455F70}
+\definecolor{Hair}{HTML}{B3C7CA}
+\definecolor{Pale}{HTML}{EAF4F2}
+\definecolor{Wash}{HTML}{F2F6F8}
+\definecolor{Sand}{HTML}{FBF1E8}
+\hypersetup{pdftitle={245 rank-nine families with full rational 2-torsion},
+  pdfsubject={A step-by-step construction over Q(x) with reproducible rank certificates},
+  pdfkeywords={elliptic curves, full 2-torsion, generic rank, two-descent, SageMath},
+  pdfdisplaydoctitle=true, colorlinks=true, linkcolor=Teal, urlcolor=Teal,
+  bookmarksnumbered=true, pdfstartview=FitH}
+\ifdefined\pdfgentounicode
+  \input{glyphtounicode.tex}
+  \pdfgentounicode=1
+\fi
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\tabcolsep}{6pt}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\arraystretch}{1.16}
+\renewcommand{\theequation}{\arabic{equation}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\D}{\mathcal D}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\two}{(\Z/2\Z)^2}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\tors}{\mathrm{tors}}
+\newcommand{\st}[1]{\textcolor{Teal}{\textsf{\bfseries #1}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\noteline}[1]{{\small\color{Slate}#1\par}}
+\newcommand{\parthead}[1]{\par\addvspace{7pt}\noindent
+  {\sffamily\bfseries\fontsize{12}{14}\selectfont\color{Night}#1}\par\nobreak
+  \vspace{-2pt}}
+\newcommand{\thinrule}{\par\nointerlineskip{\color{Hair}\hrule height .55pt}\par}
+\newcommand{\highlight}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}%
+  \noindent\colorbox{Pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+  \color{Night}\setlength{\parskip}{3pt}#1\end{minipage}}\par\endgroup\smallskip}
+\newcommand{\runhead}{}
+\newcommand{\chapterpage}[3]{\clearpage\renewcommand{\runhead}{#1}%
+  \section{#2}\label{#3}}
+\newcommand{\nav}[2]{\hyperref[#1]{#2}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-1pt}{8pt}%
+   {\normalfont\sffamily\bfseries\fontsize{18}{21}\selectfont\color{Night}}}
+\renewcommand\@seccntformat[1]{\textcolor{Teal}{\csname the#1\endcsname}\hspace{.65em}}
+\makeatother
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{Slate}Rank nine with full rational \(2\)-torsion}
+\fancyhead[R]{\footnotesize\sffamily\color{Slate}\runhead}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Hair}\leaders\hrule height .45pt\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\navigation}{{\footnotesize\sffamily\color{Hair}%
+  \nav{sec:start}{Construction}\enspace/\enspace
+  \nav{sec:check}{Reproduction}\enspace/\enspace
+  \nav{app:formulas}{Formulas}\enspace/\enspace
+  \nav{app:table}{First 63}\enspace/\enspace
+  \nav{app:extra}{Extension}\enspace/\enspace
+  \nav{app:infinite}{Infinite sequence}\enspace/\enspace
+  \nav{app:newtable}{New 184}}}
+\fancyfoot[L]{\navigation}
+\fancyfoot[R]{\sffamily\bfseries\small\color{Night}\thepage}
+\fancypagestyle{opening}{\fancyhf{}\fancyfoot[L]{\navigation}
+  \fancyfoot[R]{\sffamily\bfseries\small\color{Night}\thepage}
+  \renewcommand{\headrule}{}}
+\DefineVerbatimEnvironment{Commands}{Verbatim}{fontsize=\small,
+  xleftmargin=10pt,rulecolor=\color{Teal},frame=leftline,framesep=7pt,
+  formatcom=\color{Night},baselinestretch=1.04,
+  listparameters={\setlength{\topsep}{4pt}}}
+\raggedbottom
+\begin{document}
+\color{Ink}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{opening}
+\pdfbookmark[0]{245 families with full rational 2-torsion}{title}
+{\sffamily\bfseries\fontsize{26}{30.5}\selectfont\color{Night}
+245 rank-nine families\\
+with full rational \(\boldsymbol{2}\)-torsion\par}
+\vspace{3pt}
+{\large\sffamily\color{Teal}A step-by-step construction over \(\Q(x)\) and its verification\par}
+\vspace{7pt}
+\thinrule
+\vspace{4pt}
+\textbf{Abstract.}
+Starting from a split cubic over \(\Q(x,t)\), we replace \(t\) by the
+slope of a point on an auxiliary elliptic curve, multiplied by a fixed
+function of \(x\). Addition by twice a point preserves three square
+conditions and gives nine candidate sections. Of the first 63 choices,
+61 have Mordell--Weil group
+\[
+                 \Z^9\oplus\two \qquad\text{over }\Q(x).
+\]
+We reproduce that construction and certify 184 additional families
+with the same group. All 245 are inequivalent under rational
+fractional-linear parameter changes. An infinite sequence of odd
+multiples gives pairwise inequivalent families of rank \emph{at least}
+nine with the same torsion. The proof and the finite computations
+are given separately.
+
+\medskip
+\section{Begin with a split cubic}\label{sec:start}
+Let \(K=\Q(x)\), where \(x\) is indeterminate. Keep \(t\) independent of
+\(x\) for now. The functions \(a,b,c,r,s,d,e\) belong to \(K\) and are
+listed together in \hyperref[app:formulas]{Appendix A}. Set
+\begin{equation}\label{eq:model}
+ \begin{aligned}
+ E_t\colon\quad Y^2&=R_t(X)=X\bigl(X-F(t)\bigr)\bigl(X-G(t)\bigr),\\
+ F(t)&=(c^2-b^2)(t^2-a^2),\\
+ G(t)&=(c^2-a^2)(t^2-b^2).
+ \end{aligned}
+\end{equation}
+The discriminant is \(16F^2G^2(F-G)^2\). When the three roots are distinct,
+the points \((0,0),(F,0),(G,0)\), together with the identity, give the full
+group \(E_t[2]\). We will separately exclude any further torsion.
+
+A \emph{section} here is a point whose coordinates are rational functions of
+the base parameter. The generic rank counts independent sections modulo
+torsion. A specialization such as \(x=2\) gives an individual curve over
+\(\Q\), whose rank can be larger than the generic rank.
+
+\parthead{The first two points}
+Write \(M=(c^2-a^2)(t^2-a^2)\) and \(\Delta_b=b^2-a^2\).
+Direct multiplication gives two points
+\[
+  (M,\,\Delta_b M), \qquad
+  \left(\frac{b^2}{a^2}M,\;\frac{bct}{a^3}\Delta_b M\right).
+\]
+For example, \(M-F=\Delta_b(t^2-a^2)\) and \(M-G=(c^2-a^2)\Delta_b\),
+so \(R_t(M)=(\Delta_b M)^2\).
+
+\highlight{\st{What varies from one family to the next?}
+We keep \(x\) free and replace \(t\) by a rational function \(T(x)\).
+The two points above, three points from a plane construction, their three
+reflections and one further point give \(2+3+3+1=9\) candidates.
+Independence must be checked after the substitution.}
+\noteline{For a first computation, follow the tripling example in
+\hyperref[sec:coset]{Section~4} and the commands on
+\hyperref[sec:check]{page~\pageref*{sec:check}}. The extension begins on
+\hyperref[app:extra]{page~\pageref*{app:extra}}.}
+
+\chapterpage{The plane construction}{Find a line and two conics}{sec:plane}
+The three new points come from a double cover of the projective plane,
+branched along three parallel pairs of lines. Use coordinates \([I:J:Z]\)
+and let \(ij\) denote the intersection of \(L_i=0\) and \(L_j=0\). Set
+\begin{equation}\label{eq:lines}
+ \begin{aligned}
+ W^2&=\prod_{\nu=0}^{5} L_\nu,\\
+ (L_0,L_1,L_2,L_3)&=(I+Z,I-Z,J+Z,J-Z),\\
+ (L_4,L_5)&=(\alpha I+\beta J+(\lambda+\mu)Z,\
+              \alpha I+\beta J+(\lambda-\mu)Z).
+ \end{aligned}
+\end{equation}
+On \(Z=0\) the product is \(\bigl(IJ(\alpha I+\beta J)\bigr)^2\).
+For a conic, a passage through a node pairs two branch intersections,
+and a tangency contributes a double intersection. If all multiplicities
+are even, the restriction is a square up to a constant. The constant
+also has to be a square in \(K\).
+
+\parthead{A rational choice of the six lines}
+Put \(w=x+3/x,\ p=w/4,\ q=(x-3/x)/2\). Then \(q^2=4p^2-3\). Take
+\[
+ V=\frac1{2p^2-1},\qquad m_0=pV,\qquad n_0=\frac1{qV},
+ \qquad (2m_0^2+n_0^{-2})^2=3(4m_0^2-n_0^{-2}).
+\]
+The last equation is the component of the conic incidence conditions
+used in the search. The coefficients of the lines are
+\[
+ \alpha=m_0^2(n_0^2-1),\quad \beta=1-n_0^2,\quad
+ \lambda=(m_0^2+1)(n_0^2+1),\quad \mu=4m_0n_0 .
+\]
+In the chart \(Z=1\), write \(\rho=1-16/w^2\) and
+\(\tau=(w^4-128)/(w^2-16)^2\). The conics are
+\begin{equation}\label{eq:conics}
+ \begin{aligned}
+ C_4\colon\quad &IJ-1+\tau(J-I)=0,\\
+ C_3\colon\quad &I^2-1+(J+1)\bigl(\rho I+(1+\rho^2)/2\bigr)=0 .
+ \end{aligned}
+\end{equation}
+
+\smallskip
+\begin{minipage}[c]{.505\linewidth}
+\centering
+\begin{tikzpicture}[x=1.95cm,y=1.95cm,font=\small]
+  \path[fill=Wash] (-1.42,-1.43) rectangle (2.31,1.72);
+  \begin{scope}
+    \clip (-1.42,-1.43) rectangle (2.31,1.72);
+    \draw[Slate!57,thin] (-1,-1.43)--(-1,1.72) (1,-1.43)--(1,1.72)
+         (-1.42,-1)--(2.31,-1) (-1.42,1)--(2.31,1);
+    \draw[Slate!57,thin] (-1.35,{-1.35*784/289+4793/2601})--
+                      (0.04,{.04*784/289+4793/2601});
+    \draw[Teal,line width=1.15pt,samples=145,domain=-1.2:2.31]
+        plot (\x,{(1+353/225*\x)/(\x+353/225)});
+    \draw[Rust,line width=1.15pt,samples=150,domain=-1.35:1.25]
+        plot (\x,{(1-\x*\x)/(-15/49*\x+1313/2401)-1});
+    \draw[Night,densely dashed,line width=.85pt] (-1.42,-1.336)--(2.31,1.648);
+  \end{scope}
+  \node[Teal] at (-.60,.28) {\(C_4\)};
+  \node[Rust] at (1.34,-.42) {\(C_3\)};
+  \node[Slate] at (-1.20,1.42) {\(L_0\)};
+  \node[Slate] at (1.21,1.45) {\(L_1\)};
+  \node[Slate] at (2.04,-1.20) {\(L_2\)};
+  \node[Slate] at (2.08,.79) {\(L_3\)};
+  \node[Slate] at (-.44,1.43) {\(L_5\)};
+  \fill[Night] (-1,-1) circle (1.8pt);
+  \node[Night] at (-.70,-1.21) {\(02\)};
+  \filldraw[fill=Teal,draw=white,line width=.7pt] (1.64222,1.11378) circle (2.8pt);
+  \filldraw[fill=Rust,draw=white,line width=.7pt] (.74495,.39596) circle (2.8pt);
+  \node[Teal] at (1.57,.77) {\(y_4\)};
+  \node[Rust] at (.615,.114) {\(y_3\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.472\linewidth}
+\small
+\st{Project from \(02=(-1,-1)\).}
+The conic \(C_4\) passes through \(01,02,13,23\) and is tangent
+to \(L_4,L_5\). The conic \(C_3\) passes through \(01,02,12\) and is
+tangent to \(L_3,L_4,L_5\). For instance, setting \(J=1\) in \(C_3\)
+gives \((I+\rho)^2=0\).
+
+\medskip
+A line through \(02\) meets each conic once more. Its point at infinity
+provides the third intersection we need. The next step lifts these three
+intersections to the double cover.
+
+\medskip
+\textcolor{Slate}{The plot uses \(x=2\) and a dashed line of slope \(4/5\).
+The marked points are the two residual intersections. The line \(L_4\)
+lies outside the window.}
+\end{minipage}
+
+\medskip
+To see how the projection works, write \(I=y-1,\ J=\ell y-1\) on the
+line of slope \(\ell\). Substituting in \eqref{eq:conics} gives a factor
+\(y\) in each equation for the common node. Dividing it out leaves a
+linear equation in \(y\), so both residual intersections are rational.
+
+
+\chapterpage{Candidate sections}{Write down the nine candidate points}{sec:nine}
+On a line \(I=y-1,\ J=\ell y-1\), the residual coordinates from
+\eqref{eq:conics} are
+\[
+ y_4=1-\tau+\frac{1+\tau}{\ell},\qquad
+ y_3=\frac{2-\ell(1-\rho)^2/2}{1+\rho\ell}.
+\]
+The factors \(L_0L_2=\ell y^2\) remove the double root at the projection
+centre. Write \(A_\ell=\alpha+\beta\ell\). The remaining equation is
+\begin{equation}\label{eq:quartic}
+  (W/y)^2=(\ell A_\ell)^2\prod_{h=1}^{4}(y-b_h),\quad
+  b_1=2,\quad b_2=\frac{2}{\ell},\quad
+  b_{3,4}=\frac{\alpha+\beta-\lambda\mp\mu}{A_\ell}.
+\end{equation}
+The upper sign gives \(b_3\). At \(y=\infty\) the leading coefficient
+is square. Substituting \(y_4,y_3\) also gives squares in \(K(\ell)\).
+The companion program verifies both identities before choosing a family.
+
+\parthead{A change of coordinates that exposes the reflection}
+Normalize the slope and the abscissa by
+\[
+ \ell=\frac{(a-r)(t-s)}{(a-s)(t-r)},\qquad
+ \mathcal X(y)=F(t)\frac{(y-b_4)(b_3-b_1)}{(y-b_1)(b_3-b_4)}.
+\]
+The four roots \(b_1,b_2,b_3,b_4\) go to \(\infty,G(t),F(t),0\),
+respectively. This gives the split cubic of \eqref{eq:model} up to a
+quadratic twist, a common factor in the equation for the square of the
+ordinate. The images of \(\infty,y_4,y_3\), in that order, simplify to
+\(J_1(t),J_2(t),J_3(t)\), where
+\begin{equation}\label{eq:sections}
+ \begin{aligned}
+ H_1(t)&=\frac{(t-b)(t^2-a^2)}{t-r},&
+ H_2(t)&=\frac{(t-b)(t+d)^2}{t-r},\\
+ H_3(t)&=\frac{(t-b)(t-a)(t+e)^2}{(t-r)(t-s)},&
+ J_i(t)&=F(-c)\frac{H_i(t)}{H_i(-c)}.
+ \end{aligned}
+\end{equation}
+Both \(F\) and \(G\) are even. Thus \(t\mapsto-t\) gives three more
+abscissae on the same target cubic. For the ninth, take
+\(X_9=F(t)G(s)/F(s)\).
+
+\parthead{The three square tests}
+Two nonzero functions have the same \emph{square class} if their ratio
+is a square. Put
+\(k=(a-r)(a-s)\) and \(D_s=-(s^2-a^2)(s^2-b^2)(s^2-c^2)\).
+Direct substitution gives the following table. Its row order fixes the
+column order in the rank calculation.
+\begin{center}
+\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}cll@{}}
+ \toprule
+ \textbf{Points} & \textbf{Abscissae \(X\)} & \textbf{Class of \(R_t(X)\)}\\
+ \midrule
+ \(1,2\) & \(M,\ (b/a)^2M\) & \(1\)\\
+ \(3,4,5\) & \(J_1(t),J_2(t),J_3(t)\) & \(k(t-r)(t-s)\)\\
+ \(6,7,8\) & \(J_1(-t),J_2(-t),J_3(-t)\) & \(k(t+r)(t+s)\)\\
+ \(9\) & \(F(t)G(s)/F(s)\) & \(D_s(t^2-s^2)\)\\
+ \bottomrule
+\end{tabular*}
+\end{center}
+For example, multiplying out the last row gives the exact identity
+\[
+ R_t(X_9)=
+ \left(\frac{M(b^2-a^2)}{(s^2-a^2)^2}\right)^2D_s(t^2-s^2).
+\]
+Our task is to make the last three classes trivial simultaneously in \(K\).
+
+\chapterpage{The auxiliary curve}{Preserve the square conditions by addition}{sec:coset}
+The two reflected tests involve the same four branch values \(\pm r,\pm s\).
+They suggest using a second elliptic curve. Define
+\[
+ z=\frac{r+s}{2},\qquad \gamma=\frac{r-s}{r+s},\qquad
+ \delta=\gamma^2,\qquad r=z(1+\gamma),\quad s=z(1-\gamma).
+\]
+For a point \(Z=(\xi,\eta)\) on the auxiliary curve, set
+\begin{equation}\label{eq:aux}
+ \D\colon\quad\eta^2=\xi(\xi+1)(\xi+\delta),
+ \qquad h=\frac{\eta}{\xi},\qquad t=T_Z=zh.
+\end{equation}
+We use points at which the displayed quotients and square classes are
+defined. Expanding \(h^2=(\xi+1)(\xi+\delta)/\xi\) gives
+\[
+ (\xi+1)\bigl((h\mp1)^2-\delta\bigr)=(\xi+1\mp h)^2,\qquad
+ t^2-s^2=z^2\frac{(\xi+\gamma)^2}{\xi}.
+\]
+Consequently, both reflected classes equal the class of \(k(\xi+1)\).
+The ninth class equals that of \(D_s\xi\). It suffices to have
+\begin{equation}\label{eq:tests}
+                   k(\xi+1)\in K^{\times 2},
+                  \qquad D_s\xi\in K^{\times 2}.
+\end{equation}
+
+\parthead{Start above a singular value}
+Solving \(T_P=a\) in \eqref{eq:aux} gives a quadratic for \(\xi(P)\).
+With \(\ell_0=(a/z)^2-1-\delta\), use
+\[
+     \xi(P)=\frac{\ell_0+\sqrt{\ell_0^2-4\delta}}{2},
+     \qquad \eta(P)=\frac{a\,\xi(P)}{z}.
+\]
+The radical lies in \(K\). Take \(\sqrt{\ell_0^2-4\delta}\) to be negative
+at \(x=2\). The two tests in \eqref{eq:tests} hold for \(P\).
+However, \(F(a)=0\), so this value of \(t\) makes the target singular.
+
+\parthead{Why the coset works}
+The full \(2\)-descent maps \([\xi]\) and \([\xi+1]\) on \(\D\) take
+values in \(K^\times/K^{\times 2}\). To see multiplicativity, intersect
+\(\D\) with a line \(\eta=u\xi+v\). Evaluating the monic intersection
+cubic at \(0\) and at \(-1\) shows that the three \(\xi\)-coordinates
+have product \(v^2\), and the three shifted coordinates have product
+\((v-u)^2\). Reflection preserves \(\xi\). This is the chord law for
+the two classes, with the usual descent values at exceptional points.
+
+\highlight{A square class has order dividing two. Adding \(2B\) to \(P\)
+therefore preserves both classes for every \(B\in\D(K)\).
+Every usable point in \(\boldsymbol{P+2\D(K)}\) passes the same two tests.}
+
+\parthead{The first success}
+Take \(3P=P+2P\). With \(u=a^2,\ A=-r^2-s^2,\ B=r^2s^2\), the group law gives
+\begin{equation}\label{eq:triple}
+ T_{3P}=a\,\frac{u^4-6Bu^2-4ABu-3B^2}{3u^4+4Au^3+6Bu^2-B^2}.
+\end{equation}
+Here \(F(T_{3P})G(T_{3P})(F(T_{3P})-G(T_{3P}))\ne0\).
+The nine abscissae now lift to points over \(K\).
+
+
+\chapterpage{The bounded search}{Turn one point into 63 substitutions}{sec:enumerate}
+Three more points on \(\D\) allow us to vary the substitution. Define
+\[
+\begin{aligned}
+ U&=w^2,& L&=U^2-12U+64,\\
+ B_0&=U^3-16U^2+64U-256,&D&=UL^2(U^2-128)^2 .
+\end{aligned}
+\]
+One checks \(\delta=36(U-8)^2B_0^2/D\). Use the following abscissae
+on \(\D\). For each of \(Q,R,S\), choose the sign of its ordinate so
+that the value at \(x=2\) is negative.
+\begin{equation}\label{eq:generators}
+ \begin{aligned}
+ D\,\xi(Q)&=-L(U^2-128)^2 B_0,\\
+ D\,\xi(R)&=3(U-8)^2 L^2 B_0,\\
+ D\,\xi(S)&=3(U-12)(U-8)^2 L(U^2-24U+64)^2.
+ \end{aligned}
+\end{equation}
+For each of these values of \(\xi\), the product \(\xi(\xi+1)(\xi+\delta)\)
+is a square in \(K\). We use these points and \(P\) without assuming
+that they generate the entire group \(\D(K)\).
+
+\parthead{Keep the square classes fixed}
+Take \(i>0\) odd and \(j,m,n\) even. On the auxiliary curve form
+\[
+ Z=iP+jQ+mR+nS
+   =P+2\left(\frac{i-1}{2}P+\frac j2Q+\frac m2R+\frac n2S\right).
+\]
+For each such point, form \(T_Z=z\eta(Z)/\xi(Z)\) and substitute it into
+\eqref{eq:model}. The parity restrictions put \(Z\) in the required coset.
+The search also keeps only \(m>0\) or \(m=0,\ n\geq0\).
+
+\parthead{Make the search finite}
+The height pairing suggested the ordering
+\begin{equation}\label{eq:height}
+ H=8i^2+8ij+9j^2+7m^2+4mn+12n^2,\qquad 8<H\leq220 .
+\end{equation}
+Completing squares gives the separate bounds
+\(H\geq 56i^2/9,\ H\geq7j^2,\ H\geq20m^2/3,\ H\geq80n^2/7\).
+Thus \(i\in\{1,3,5\}\) and \(j,m,n\in\{-4,-2,0,2,4\}\) suffice.
+Sort by \((H,i,j,m,n)\) in lexicographic order, numbering from zero.
+\begin{center}
+\small
+\setlength{\tabcolsep}{14pt}
+\begin{tabular}{crclrr}
+\toprule
+\textbf{Index} & \(H\) & \((i,j,m,n)\) & \textbf{Point on \(\D\)} & \(\deg j_E\) & \textbf{Rank}\\
+\midrule
+00 & 28 & \((1,-2,0,0)\) & \(P-2Q\) & 240 & 7\\
+01 & 36 & \((1,0,2,0)\)  & \(P+2R\) & 336 & 8\\
+02 & 56 & \((1,-2,2,0)\) & \(P-2Q+2R\) & 576 & 9\\
+03 & 56 & \((1,0,0,2)\) & \(P+2S\) & 576 & 9\\
+04 & 60 & \((1,2,0,0)\) & \(P+2Q\) & 624 & 9\\
+05 & 60 & \((3,-2,0,0)\) & \(3P-2Q\) & 624 & 9\\
+06 & 68 & \((1,0,2,-2)\) & \(P+2R-2S\) & 720 & 9\\
+\rowcolor{Pale}
+07 & 72 & \((3,0,0,0)\) & \(3P\) & 768 & 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+There are 33 choices with \(i=1\), 23 with \(i=3\) and 7 with \(i=5\).
+The first two rows illustrate why nine rational points may give fewer
+than nine independent sections. The other 61 pass both rank tests below.
+The cutoff \(220\) specifies this experiment and gives no upper limit
+on the number of possible families.
+
+\chapterpage{Lower bound and torsion}{Certify independent points and exact torsion}{sec:lower}
+Work with one substitution \(T\) at a time. Reduce \(F(T)/G(T)\) to
+a coprime pair of integer polynomials \(f,g\) of joint content one.
+Choose the common sign and verify that
+\[
+      \Lambda=\frac{f}{F(T)}=\frac{g}{G(T)}\in K^{\times 2}.
+\]
+This last check matters because a nonsquare factor could change the twist.
+The coordinate change \((X,Y)\mapsto(\Lambda X,\Lambda^{3/2}Y)\)
+gives the integral model \(Y^2=X(X-f)(X-g)\).
+For each abscissa in \hyperref[sec:nine]{Section~3}, the program computes
+the ordinate and verifies the equation in \(K\). To reproduce the signs
+in the table, choose each scaled \(Y\) with positive ratio of leading
+coefficients of numerator and denominator.
+
+\parthead{A worked certificate for \(3P\)}
+At index 07 the degrees of \(f,g\) are 126 and 128. At \(x=2\) all nine
+points are defined and the discriminant is nonzero. For a good prime
+\(p\), let \(N_p=\#E_{x=2}(\F_p)\). The first two columns show the group
+orders. A dash indicates that the prime contributes no row to the matrix.
+\begin{center}
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}rr@{\hspace{18pt}}*{9}{c}@{}}
+\toprule
+\(p\)& \(N_p\) & \multicolumn{9}{c}{\textbf{Nine images in \(\F_3\)}}\\
+\midrule
+23&32&\multicolumn{9}{c}{\textemdash}\\
+31&40&\multicolumn{9}{c}{\textemdash}\\
+43&48&1&0&0&2&1&1&2&1&1\\
+61&76&\multicolumn{9}{c}{\textemdash}\\
+79&96&0&0&0&1&2&0&1&1&1\\
+113&132&0&0&0&0&1&1&0&1&0\\
+167&192&1&2&1&0&1&0&2&1&0\\
+211&228&0&1&2&2&2&1&2&0&2\\
+227&240&0&0&0&1&1&0&2&1&1\\
+229&228&1&2&2&0&0&1&2&2&0\\
+233&240&0&0&1&0&2&2&0&1&1\\
+281&276&0&1&1&1&2&2&1&1&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Torsion.} At a smooth characteristic-zero specialization the
+torsion injects. At good odd primes reduction of a curve over \(\Q\)
+also preserves torsion. Since the displayed orders have gcd \(4\), the
+four known points exhaust the torsion. Thus \(E(K)_{\tors}\cong\two\).
+
+\textbf{Independence.} When \(3\mid N_p\) and \(9\nmid N_p\), multiply
+each reduced point by \(N_p/3\). The images lie in a cyclic group of
+order three. Use the first nonzero image as generator and record the
+coefficients \(0,1,2\). The nine rows give a matrix with
+\(\det\equiv 2\pmod{3}\).
+
+Any relation modulo torsion maps to zero in every row, since these maps
+kill \(2\)-torsion. Invertibility forces every coefficient to be divisible
+by three. A nonzero relation in the torsion-free quotient could be chosen
+primitive, a contradiction. Thus the nine points are independent over
+\(K\). This argument needs no injectivity assumption on the free part
+of specialization.
+
+\parthead{What happens to the two exceptions?}
+At index 00 the independent columns are \(1,2,3,4,5,7,8\).
+At index 01 they are \(1,2,3,4,5,6,8,9\). These give lower bounds
+of seven and eight. Only a separate upper bound can show that no
+additional independent points exist.
+
+
+\chapterpage{Upper bound}{Bound the rank by full 2-descent}{sec:upper}
+For each integral model the \(j\)-invariant is nonconstant
+(\hyperref[sec:distinct]{Section~8}). The Lang--Néron theorem then gives
+finite generation over \(K\). The standard full \(2\)-descent embedding is
+\begin{equation}\label{eq:descent}
+ E(K)/2E(K)\hookrightarrow (K^\times/K^{\times2})^3,\qquad
+ (X,Y)\longmapsto\bigl([X],[X-f],[X-g]\bigr).
+\end{equation}
+The three classes multiply to \(1\). One may avoid zero coordinates by
+adding an even multiple of an infinite-order point. The torsion contributes
+two dimensions. For \(b_0\) binary variables subject to \(c_0\) independent
+linear conditions, the resulting bound is
+\[
+ \rk E(K)=\dim_{\F_2}\bigl(E(K)/2E(K)\bigr)-2\leq b_0-c_0-2 .
+\]
+
+\parthead{Count the possible square classes}
+At a finite polynomial valuation, a pole of \(X\) has even order because
+the pole order of \(Y^2\) is three times that of \(X\). For integral \(X\),
+odd valuations occur in pairs. The two corresponding roots must coincide
+modulo the irreducible polynomial \(q\). Since \(f,g,f-g\) are pairwise
+coprime, each distinct factor allows at most one binary variable
+\(\epsilon_q\). The affected pair is determined by the factor it divides.
+\begin{center}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Factor}&\textbf{Affected pair}&\textbf{Remaining coordinate}
+ &\textbf{Test for a simple factor}\\
+\midrule
+\(q\mid f\)   & \(X,\ X-f\)   & \(X-g\) & \([X-g]_q=[-g]_q^{\epsilon_q}\)\\
+\(q\mid g\)   & \(X,\ X-g\)   & \(X-f\) & \([X-f]_q=[-f]_q^{\epsilon_q}\)\\
+\(q\mid f-g\) & \(X-f,\ X-g\) & \(X\)   & \([X]_q=[f]_q^{\epsilon_q}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Applying the same argument to the minimum coefficient valuation at each
+rational prime leaves one possible variable per prime dividing the content
+of \(f\), \(g\) or \(f-g\). Two further variables encode the signs. For \(3P\) there
+are \(17,4,4\) distinct factors respectively, and the contents are
+\(256,1,1\). The initial count is \(17+4+4+1+2=28\).
+
+\parthead{Turn local tests into binary equations}
+In the table, \([\,\cdot\,]_q\) denotes the square class of the residue
+after removing an even power of \(q\). For instance, let \(q\) divide \(f\)
+once. If \(X\) has positive valuation, the smaller valuation of \(X,X-f\)
+is one. Both are then odd and \(X-g\) reduces to \(-g\). Otherwise,
+\((X-f)/X\) reduces to \(1\), so the third class reduces to a square.
+Permuting the roots gives the other two rows.
+
+At a simple root of \(q\) modulo an odd prime \(p\), Hensel's lemma
+gives a root in \(\Q_p\). When the other factors are units there,
+the necessary residue test becomes an equation of quadratic characters
+in \(\F_p\). Encoding a square by \(0\) and a nonsquare by \(1\) makes
+it linear over \(\F_2\). Row reduction counts independent conditions.
+
+More explicitly, for \(q\mid f\) the row includes the bit of \(q\)
+with coefficient given by the character of \(-g\). It includes the bits
+affecting \(X-g\) with coefficients given by the characters of their factors.
+The two other rows of the table work in the same way.
+
+\highlight{\st{The bounds meet.} For \(3P\), primes \(5\le p\le61\)
+give 17 independent equations. Hence
+\(\rk E(K)\le 28-17-2=9\). At indices 00 and 01 the corresponding
+calculations are \(22-13-2=7\) and \(21-11-2=8\). The remaining 60
+upper bounds are nine. All equal the lower bounds from reduction.}
+
+\chapterpage{Inequivalence}{Distinguish the 61 families}{sec:distinct}
+We regard two families as equivalent if a fractional-linear change
+\(x\mapsto (Ax+B)/(Cx+D)\) over \(\Q\), with \(AD-BC\ne0\), makes
+their generic elliptic curves isomorphic over \(K\). Such a change
+must identify their \(j\)-invariants. We use this necessary condition
+to separate all the rank-nine cases.
+
+\parthead{A degree and a finer invariant}
+For the split model the map from \(\PP^1_x\) to the \(j\)-line is
+\begin{equation}\label{eq:j}
+ j_E(x)=256\,\frac{(f^2-fg+g^2)^3}{f^2g^2(f-g)^2},\qquad
+ \deg j_E=6\max(\deg f,\deg g).
+\end{equation}
+Indeed, \(j_E\) is the composition of \(f/g\) with the degree-six
+Legendre \(j\)-function. The 61 maps have 27 different degrees.
+\begin{center}
+\begin{tikzpicture}[x=.195pt,y=8.2pt,font=\sffamily\scriptsize]
+  \foreach \level in {1,3,5,7}{
+    \draw[Hair!70,line width=.35pt] (530,\level)--(2592,\level);
+    \node[Slate,anchor=east] at (510,\level) {\level};
+  }
+  \foreach \degree/\total in {576/2,624/2,720/1,768/1,816/1,960/3,
+     1104/2,1200/2,1344/7,1488/1,1536/1,1584/1,1680/2,1728/2,1776/3,
+     1872/1,1920/2,1968/2,2064/2,2112/5,2160/2,2256/1,2304/4,2352/2,
+     2448/4,2496/3,2544/2}{
+    \foreach \level in {1,...,\total}
+      \fill[Teal] (\degree,\level) circle[radius=2.35pt];
+  }
+  \draw[Slate] (530,.26)--(2592,.26);
+  \foreach \degree in {576,960,1344,1728,2112,2544}{
+     \draw[Slate] (\degree,.26)--(\degree,-.11);
+     \node[Slate,anchor=north] at (\degree,-.14) {\degree};
+  }
+\end{tikzpicture}
+\par\smallskip
+\noteline{Each dot is one rank-nine family. The horizontal axis gives
+\(\deg j_E\). Seven have degree \(1344\).}
+\end{center}
+A rational change of coordinate preserves the multiset of pairs
+\((\text{degree of a closed pole},\text{pole order})\).
+Each irreducible factor \(q\) of \(f,g\) or \(f-g\) of multiplicity
+\(e_q\) gives \((\deg q,2e_q)\). If one of those polynomials has
+degree \(d'<d_*=\max(\deg f,\deg g)\), infinity contributes
+\((1,2(d_*-d'))\). There are 60 distinct multisets.
+
+\parthead{Resolve the only matching pair}
+Indices 16 and 20 correspond to \(P-4Q\) and \(3P-4Q\). Both have
+rational poles precisely at \(0,\infty,\pm1,\pm3\), all of order four.
+A fractional-linear map is fixed by the images of \(\infty,0,1\).
+Of \(6\cdot5\cdot4=120\) ordered choices, 12 preserve the six poles.
+One can obtain the maps without solving any nonlinear equations.
+Represent the chosen images by column vectors \(A_0,B_0,C_0\) and write
+\([u,v]\) for the determinant of two columns. The matrix with columns
+\([C_0,B_0]A_0\) and \([A_0,C_0]B_0\) sends \(\infty,0,1\) to the chosen
+triple. Retain it when the three other poles also go to poles.
+
+The 12 surviving maps send \(2\) to the following values
+\[
+         \left\{\pm9,\ \pm5,\ \pm2,\ \pm\tfrac32,\
+                        \pm\tfrac35,\ \pm\tfrac13\right\}.
+\]
+At these arguments the rational \(j\)-values admit reduction modulo 31.
+Exact evaluation gives
+\[
+    j_{16}(2)\equiv17\pmod{31},\qquad
+    j_{20}(\phi(2))\bmod31\ \in\{11,28\}
+    \quad\text{for all 12 maps }\phi .
+\]
+Thus no allowed parameter change identifies this pair. This comparison
+leaves arbitrary base extensions and isogenies open.
+
+\highlight{\st{Conclusion.} Of the 63 substitutions, two lose independence
+among the nine points. The other \(63-2=61\) yield pairwise inequivalent
+families of exact rank nine with full rational \(2\)-torsion.
+\hyperref[app:extra]{Appendix C} extends the search to 245 rank-nine families.}
+
+
+\chapterpage{Reproduction guide}{Reproduce the calculations}{sec:check}
+The companion files are \code{reproduce.py} and \code{checks.tsv}.
+Run the commands below in their directory with SageMath and assertions
+enabled. The verified environment used SageMath 10.9. The script starts
+from the formulas in this article and reads no saved curves.
+
+\parthead{Run the tripling example first}
+\begin{Commands}
+sage -python reproduce.py
+\end{Commands}
+The program first checks the projection, the three square classes and
+the auxiliary points symbolically. For index 07 it also verifies
+\eqref{eq:triple}. Compare the printed \(T(2)\) with
+\hyperref[app:formulas]{Appendix A}. Expect root degrees \(126,128\),
+\(j\)-degree \(768\), determinant \(2\) modulo three, and the descent
+calculation \(28-17-2=9\).
+
+\parthead{Inspect one of the exceptions or export a model}
+\begin{Commands}
+sage -python reproduce.py --index 0
+sage -python reproduce.py --index 1
+sage -python reproduce.py --index 2 --export example02.json
+\end{Commands}
+The first two commands should report ranks 7 and 8. The third creates a
+new file containing \(T\), the five Weierstrass coefficients
+\([0,-f-g,0,fg,0]\), all nine pairs of coordinates and the independent
+column numbers. Choose an unused filename for an export. The variable
+in a saved polynomial is \(x\), and a caret denotes a power.
+
+\parthead{Rebuild and compare every row}
+\begin{Commands}
+sage -python reproduce.py --all > run.tsv
+diff -u checks.tsv run.tsv
+\end{Commands}
+The first command prints a summary separately from the table.
+It checks the 63 ranks and torsion orders, counts the 27 degrees and
+60 pole multisets, and resolves the matching pair. A matching run gives
+no output from \code{diff}. The columns are explained in
+\hyperref[app:table]{Appendix B}.
+
+\parthead{Check the original project files independently}
+The following optional commands run from the original project root.
+The first verifier uses only the Python standard library. The batch
+verifier reads the archived equations and point coordinates directly.
+\begin{Commands}
+uv run --no-project python code/sixlines/portable9.py
+sage -python code/sixlines/compact9.py
+sage -python code/sixlines/auxcheck.py > archive.tsv
+sage -python code/sixlines/comparison.py archive.tsv
+\end{Commands}
+The project table contains index 01 and all 61 rank-nine cases.
+The standalone run also includes index 00. In the project, index 07
+is stored as \code{full2_rank9_rational3.json} in \code{results/}.
+
+\smallskip
+\thinrule
+\noteline{\raggedright\textbf{Sources.} The Codex conversation is recorded in
+\code{codex-session-01a2c29a-6f4f-73e3-a513-ec634920bee0.md}.
+The project note \code{notes/full2-rank9.md} describes the construction,
+implemented in \code{code/sixlines/auxgraphs.py} and \code{auxsave.py}.
+The original results are in \code{notes/full2-certificates.tsv}.}
+
+\appendix
+\chapterpage{Explicit input data}{Rational functions and a worked substitution}{app:formulas}
+Use the following functions in \(K=\Q(x)\) for every row. Set
+\[
+ w=x+\frac3x,\qquad v=w^5-24w^3+256w,\qquad
+ e_0=x^8-10x^6-112x^4-54x^2-81 .
+\]
+\begin{equation}\label{eq:inputs}
+\renewcommand{\arraystretch}{1.2}
+ \begin{aligned}
+ a&=\frac{(w+4)(w+2)}{(w-4)(w-2)},\\[3pt]
+ b&=\frac{(x^3-3x^2-9x-9)(x^3+3x^2+7x+9)}
+          {(x^3-3x^2+7x-9)(x^3+3x^2-9x+9)},\\[3pt]
+ c&=-\frac{(3x^3+7x^2+9x+9)(x^3+3x^2+3x-3)}
+           {(x^3-3x^2+3x+3)(3x^3-7x^2+9x-9)},\\[3pt]
+ r&=-\frac{v+384}{v-384},\\[3pt]
+ s&=-\frac{(w^2+2w-4)(w^2+4w+8)}
+           {(w^2-4w+8)(w^2-2w-4)},\\[3pt]
+ d&=\left(\frac{x+3}{x-3}\right)^4,\qquad
+ e=\frac{e_0-48x^5-144x^3}{e_0+48x^5+144x^3}.
+ \end{aligned}
+\end{equation}
+The functions \(a,b,c\) determine the split cubic. The two values
+\(r,s\) determine the twists and the auxiliary curve. Only the
+abscissae \(J_2,J_3\) and their reflections require \(d,e\).
+
+\parthead{A check at \(x=2\) for index 07}
+Substitution in \eqref{eq:inputs} gives
+\[
+ \begin{aligned}
+  a&=-55,& b&=-\frac{1333}{11},& c&=-\frac{1817}{25},&
+  d&=625,\\
+  r&=-\frac{24839}{263},& s&=-\frac{8357}{125},&
+  e&=-\frac{5161}{215},& w&=\frac72.
+ \end{aligned}
+\]
+The point above the singular value and its tripled image satisfy
+\[
+  \xi(P)=-\frac{4081428}{8059303},\quad
+  \eta(P)=-\frac{7379732002500}{21368298966049},\qquad
+  T_{3P}(2)=-\frac{4459639453449714711155}{123602107631143830107}.
+\]
+These values give two ways to check the substitution. Compute \(3P\)
+on the auxiliary curve and use \(z\eta(3P)/\xi(3P)\). Alternatively,
+insert \(a,r,s\) directly in \eqref{eq:triple}. The two results agree.
+
+\parthead{Reconstruct a row by hand}
+On \(\D\), let \(B_1=(\xi_1,\eta_1)\), \(B_2=(\xi_2,\eta_2)\).
+The slope of a nonvertical chord is \(u=(\eta_2-\eta_1)/(\xi_2-\xi_1)\).
+For doubling use \(u=(3\xi_1^2+2(1+\delta)\xi_1+\delta)/(2\eta_1)\).
+The sum has coordinates
+\[
+ \xi_3=u^2-(1+\delta)-\xi_1-\xi_2,\qquad
+ \eta_3=u(\xi_1-\xi_3)-\eta_1 .
+\]
+Negation reverses \(\eta\), and a vertical line gives the identity.
+Apply this law to the tuple from \hyperref[app:table]{Appendix B}.
+Then use \eqref{eq:aux} to find \(T_Z\), \eqref{eq:model} for the cubic,
+and \eqref{eq:sections} with the table on page~\pageref{sec:nine} for the
+nine abscissae. Keep \(x\) symbolic to recover the whole family.
+
+
+\newcommand{\startcases}{\begin{center}\small
+\renewcommand{\arraystretch}{1.10}\setlength{\tabcolsep}{9.8pt}
+\begin{tabular}{r*{10}{>{$}r<{$}}r}
+\toprule
+\textbf{ID} & H & i & j & m & n & \deg j_E & \det_3 & b_0 & c_0 & p_* & \textbf{Rank}\\
+\midrule}
+\newcommand{\finishcases}{\bottomrule\end{tabular}\end{center}}
+
+\chapterpage{Original substitutions}{The 63 substitutions and their certificates}{app:table}
+Rows are ordered by \eqref{eq:height}. For each index the point
+\(Z=iP+jQ+mR+nS\) determines the family via \eqref{eq:aux}.
+The column \(\det_3\) gives the determinant modulo three of the
+original matrix restricted to its pivot columns. The columns \(b_0,c_0\)
+count the initial binary variables and the independent local conditions.
+The last prime used in the upper bound is \(p_*\).
+In every row \(\rk E(K)=b_0-c_0-2\) and the torsion has order four.
+\startcases
+\rowcolor{Sand} 00 & 28 & 1 & -2 & 0 & 0 & 240 & 1 & 22 & 13 & 37 & 7 \\
+\rowcolor{Sand} 01 & 36 & 1 & 0 & 2 & 0 & 336 & 2 & 21 & 11 & 37 & 8 \\
+\rowcolor{Wash} 02 & 56 & 1 & -2 & 2 & 0 & 576 & 2 & 31 & 20 & 53 & 9 \\
+03 & 56 & 1 & 0 & 0 & 2 & 576 & 1 & 29 & 18 & 53 & 9 \\
+\rowcolor{Wash} 04 & 60 & 1 & 2 & 0 & 0 & 624 & 1 & 28 & 17 & 61 & 9 \\
+05 & 60 & 3 & -2 & 0 & 0 & 624 & 2 & 29 & 18 & 61 & 9 \\
+\rowcolor{Wash} 06 & 68 & 1 & 0 & 2 & -2 & 720 & 1 & 32 & 21 & 73 & 9 \\
+\rowcolor{Pale} 07 & 72 & 3 & 0 & 0 & 0 & 768 & 2 & 28 & 17 & 61 & 9 \\
+\rowcolor{Wash} 08 & 76 & 1 & -2 & 0 & 2 & 816 & 1 & 32 & 21 & 53 & 9 \\
+09 & 88 & 1 & -2 & 2 & -2 & 960 & 2 & 32 & 21 & 61 & 9 \\
+\rowcolor{Wash} 10 & 88 & 1 & 2 & 2 & 0 & 960 & 1 & 32 & 21 & 61 & 9 \\
+11 & 88 & 3 & -2 & 2 & 0 & 960 & 1 & 32 & 21 & 53 & 9 \\
+\rowcolor{Wash} 12 & 100 & 1 & 0 & 2 & 2 & 1104 & 1 & 34 & 23 & 61 & 9 \\
+13 & 100 & 3 & 0 & 2 & 0 & 1104 & 1 & 29 & 18 & 61 & 9 \\
+\rowcolor{Wash} 14 & 108 & 1 & 2 & 0 & 2 & 1200 & 2 & 32 & 21 & 73 & 9 \\
+15 & 108 & 3 & -2 & 0 & 2 & 1200 & 1 & 34 & 23 & 53 & 9 \\
+\rowcolor{Wash} 16 & 120 & 1 & -4 & 0 & 0 & 1344 & 1 & 35 & 24 & 73 & 9 \\
+17 & 120 & 1 & -2 & 2 & 2 & 1344 & 1 & 34 & 23 & 89 & 9 \\
+\rowcolor{Wash} 18 & 120 & 1 & 0 & 4 & 0 & 1344 & 1 & 31 & 20 & 61 & 9 \\
+19 & 120 & 1 & 2 & 2 & -2 & 1344 & 1 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 20 & 120 & 3 & -4 & 0 & 0 & 1344 & 1 & 35 & 24 & 101 & 9 \\
+21 & 120 & 3 & -2 & 2 & -2 & 1344 & 1 & 34 & 23 & 61 & 9 \\
+\rowcolor{Wash} 22 & 120 & 3 & 0 & 0 & 2 & 1344 & 1 & 32 & 21 & 97 & 9 \\
+23 & 132 & 3 & 0 & 2 & -2 & 1488 & 1 & 35 & 24 & 61 & 9 \\
+\rowcolor{Wash} 24 & 136 & 1 & 0 & 4 & -2 & 1536 & 2 & 32 & 21 & 89 & 9 \\
+25 & 140 & 1 & -2 & 4 & 0 & 1584 & 1 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 26 & 148 & 1 & -4 & 2 & 0 & 1680 & 1 & 34 & 23 & 89 & 9 \\
+27 & 148 & 3 & -4 & 2 & 0 & 1680 & 2 & 35 & 24 & 73 & 9 \\
+\rowcolor{Wash} 28 & 152 & 1 & 2 & 2 & 2 & 1728 & 2 & 36 & 25 & 97 & 9 \\
+29 & 152 & 3 & -2 & 2 & 2 & 1728 & 1 & 34 & 23 & 73 & 9 \\
+\rowcolor{Wash} 30 & 156 & 1 & -2 & 4 & -2 & 1776 & 2 & 34 & 23 & 89 & 9 \\
+31 & 156 & 3 & 2 & 0 & 0 & 1776 & 2 & 33 & 22 & 73 & 9 \\
+\finishcases
+\noteline{Rows 00 and 01 have lower rank. Row 07 is the tripling example.
+The original project uses the suffix \code{auxNN} for the remaining saved
+indices, with \code{NN} equal to the two-digit ID. Index 00 has no archived
+JSON file.}
+\clearpage
+\renewcommand{\runhead}{Original substitutions}
+\phantomsection\label{tab:second}
+\pdfbookmark[2]{Indices 32 through 62}{table-second}
+{\sffamily\bfseries\fontsize{16}{19}\selectfont\color{Night}
+\textcolor{Teal}{B}\hspace{.7em}Indices 32 through 62\par}
+Each of the 63 rows satisfies \(\deg j_E=12(H-8)\), a check on this finite list.
+\startcases
+\rowcolor{Wash} 32 & 156 & 5 & -2 & 0 & 0 & 1776 & 1 & 34 & 23 & 97 & 9 \\
+33 & 164 & 3 & 0 & 2 & 2 & 1872 & 2 & 35 & 24 & 73 & 9 \\
+\rowcolor{Wash} 34 & 168 & 1 & -4 & 0 & 2 & 1920 & 2 & 34 & 23 & 73 & 9 \\
+35 & 168 & 3 & -4 & 0 & 2 & 1920 & 2 & 34 & 23 & 89 & 9 \\
+\rowcolor{Wash} 36 & 172 & 1 & 2 & 4 & 0 & 1968 & 1 & 33 & 22 & 53 & 9 \\
+37 & 172 & 3 & -2 & 4 & 0 & 1968 & 1 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 38 & 180 & 1 & -4 & 2 & -2 & 2064 & 1 & 34 & 23 & 73 & 9 \\
+39 & 180 & 3 & -4 & 2 & -2 & 2064 & 2 & 34 & 23 & 73 & 9 \\
+\rowcolor{Wash} 40 & 184 & 1 & 4 & 0 & 0 & 2112 & 2 & 35 & 24 & 89 & 9 \\
+41 & 184 & 3 & 0 & 4 & 0 & 2112 & 1 & 35 & 24 & 61 & 9 \\
+\rowcolor{Wash} 42 & 184 & 3 & 2 & 2 & 0 & 2112 & 2 & 33 & 22 & 89 & 9 \\
+43 & 184 & 5 & -4 & 0 & 0 & 2112 & 1 & 37 & 26 & 137 & 9 \\
+\rowcolor{Wash} 44 & 184 & 5 & -2 & 2 & 0 & 2112 & 2 & 33 & 22 & 73 & 9 \\
+45 & 188 & 1 & 2 & 4 & -2 & 2160 & 1 & 34 & 23 & 53 & 9 \\
+\rowcolor{Wash} 46 & 188 & 3 & -2 & 4 & -2 & 2160 & 1 & 35 & 24 & 97 & 9 \\
+47 & 196 & 1 & 0 & 2 & -4 & 2256 & 2 & 33 & 22 & 89 & 9 \\
+\rowcolor{Wash} 48 & 200 & 1 & 0 & 0 & 4 & 2304 & 1 & 36 & 25 & 89 & 9 \\
+49 & 200 & 1 & 0 & 4 & 2 & 2304 & 1 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 50 & 200 & 3 & 0 & 4 & -2 & 2304 & 2 & 33 & 22 & 73 & 9 \\
+51 & 200 & 5 & 0 & 0 & 0 & 2304 & 2 & 36 & 25 & 149 & 9 \\
+\rowcolor{Wash} 52 & 204 & 3 & 2 & 0 & 2 & 2352 & 1 & 35 & 24 & 73 & 9 \\
+53 & 204 & 5 & -2 & 0 & 2 & 2352 & 1 & 34 & 23 & 61 & 9 \\
+\rowcolor{Wash} 54 & 212 & 1 & -4 & 2 & 2 & 2448 & 1 & 34 & 23 & 61 & 9 \\
+55 & 212 & 1 & 4 & 2 & 0 & 2448 & 1 & 34 & 23 & 97 & 9 \\
+\rowcolor{Wash} 56 & 212 & 3 & -4 & 2 & 2 & 2448 & 2 & 34 & 23 & 61 & 9 \\
+57 & 212 & 5 & -4 & 2 & 0 & 2448 & 1 & 35 & 24 & 61 & 9 \\
+\rowcolor{Wash} 58 & 216 & 1 & -2 & 2 & -4 & 2496 & 2 & 33 & 22 & 61 & 9 \\
+59 & 216 & 3 & 2 & 2 & -2 & 2496 & 1 & 36 & 25 & 61 & 9 \\
+\rowcolor{Wash} 60 & 216 & 5 & -2 & 2 & -2 & 2496 & 1 & 37 & 26 & 89 & 9 \\
+61 & 220 & 1 & -2 & 0 & 4 & 2544 & 1 & 34 & 23 & 89 & 9 \\
+\rowcolor{Wash} 62 & 220 & 1 & -2 & 4 & 2 & 2544 & 2 & 35 & 24 & 89 & 9 \\
+\finishcases
+\parthead{Recount the first six columns in plain Python}
+\begin{Commands}
+from itertools import product
+v = range(-4, 5, 2)
+rows = []
+for i, j, m, n in product((1, 3, 5), v, v, v):
+    H = 8*i*i + 8*i*j + 9*j*j + 7*m*m + 4*m*n + 12*n*n
+    if 8 < H <= 220 and (m, n) >= (0, 0):
+        rows.append((H, i, j, m, n))
+rows.sort()
+assert len(rows) == 63 and rows[7] == (72, 3, 0, 0, 0)
+\end{Commands}
+
+\chapterpage{Extended search}{Beyond the first 61 families}{app:extra}
+The bound \(H\le220\) in \eqref{eq:height} was a stopping point for the
+original search. The rest of this article describes a follow-up calculation
+and a proof for an infinite sequence. We keep the same functions, auxiliary
+points and equivalence relation throughout.
+
+\highlight{\st{Finite result.} The larger search gives
+\(\boldsymbol{179+5=184}\) additional families. In total, 245 pairwise
+inequivalent elliptic curves over \(\Q(x)\) have been verified to have
+Mordell--Weil group \(\Z^9\oplus\two\).}
+
+\parthead{Increase the cutoff}
+Replace 220 by 440 in the enumeration on page~\pageref{sec:enumerate}.
+The same four inequalities now allow \(i\in\{1,3,5,7\}\),
+\(|j|\le6,\ |m|\le8,\ |n|\le6\) after imposing parity. Retain the
+sign convention on \((m,n)\). Sorting all the tuples as before leaves
+the first 63 indices unchanged. Every one of the 179 new rows passes
+both rank tests.
+\begin{center}
+\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Range of \(H\)} & \textbf{Indices} & \textbf{Rows} &
+ \textbf{Rank 9} & \textbf{Degrees} & \(\min\deg j_E\)--\(\max\deg j_E\)\\
+\midrule
+\(8<H\le220\)   & 00--62   &63&61&27&576--2544\\
+\(220<H\le300\) & 63--108  &46&46&14&2640--3504\\
+\(300<H\le400\) & 109--192 &84&84&18&3600--4656\\
+\(400<H\le440\) & 193--241 &49&49&8&4752--5184\\
+\midrule
+\rowcolor{Pale}\textbf{Through 440} & 00--241 &242&240&67&576--5184\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noteline{The final two columns count distinct \(j\)-degrees and give their
+range among the rank-nine rows only.}
+
+\parthead{Test five larger multiples separately}
+For \(Z=iP\), the ordering function reduces to \(H=8i^2\). The multiples
+\(3P,5P,7P\) are already in the table through 440. The next five odd
+multiples give five new degrees. Their indices refer to the full sorted
+order, even though we skipped the intervening tuples.
+\begin{center}
+\small
+\setlength{\tabcolsep}{11pt}
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+\(Z\)&\textbf{ID}& \(H\)& \(\deg j_E\)& \(\det_3\)& \(b_0\)& \(c_0\)& \(p_*\)\\
+\midrule
+\(9P\) &510&648&7680&1&42&31&101\\
+\(11P\)&1112&968&11520&1&50&39&229\\
+\(13P\)&2157&1352&16128&1&50&39&197\\
+\(15P\)&3769&1800&21504&1&48&37&197\\
+\(17P\)&6217&2312&27648&2&56&45&181\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each row \(b_0-c_0-2=9\). The five additional degrees lie above 5184.
+All 247 rows, including the two original exceptions, satisfy
+\(\deg j_E=12(H-8)\) by direct computation. We use this equality as a
+check on the table only.
+
+\parthead{Verify that the 245 families are distinct}
+The 72 degrees refine to 234 pole multisets by \hyperref[sec:distinct]{Section~8}.
+Exactly 11 multisets occur twice. The pairs
+\((16,20),(99,101),(130,131),(181,183)\) each admit 12 maps matching
+the rational poles with their orders. The pairs
+\((97,98),(109,110),(160,164),(163,168),(188,191),(222,224),(225,228)\)
+each admit four. For each of the \(4\cdot12+7\cdot4=76\) maps, exact
+evaluation at a regular argument in \(\{2,\ldots,19\}\) gives unequal
+\(j\)-values. This excludes every possible identification.
+
+\chapterpage{A new example}{Reconstruct the first additional family}{app:newexample}
+Index 63 has \((i,j,m,n)=(5,0,2,0)\), giving \(H=8\cdot25+7\cdot4=228\).
+Use the addition formulas in \hyperref[app:formulas]{Appendix A} to double
+\(P\) twice, add \(P\), then add \(2R\). The result
+\[
+ Z=5P+2R=P+2(2P+R),\qquad T=z\,\eta(Z)/\xi(Z)
+\]
+passes the square tests in \eqref{eq:tests}. The reduced numerator and
+denominator of \(T\) both have degree 224. In the integral model from
+\hyperref[sec:lower]{Section~6}, both \(f\) and \(g\) have degree 440. Thus
+\(\deg j_E=2640\), larger than every degree in the original search.
+
+\parthead{Check the two bounds}
+At \(x=2\) choose \(Y>0\) for each of the nine scaled points. This sign
+choice fixes a lift in \(K\) because the square identities are already
+verified and the ordinates here are nonzero. The matrix uses the same
+projection and column order as the example on page~\pageref{sec:lower}.
+\begin{center}
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}rr@{\hspace{18pt}}*{9}{c}@{}}
+\toprule
+\(p\)& \(N_p\) & \multicolumn{9}{c}{\textbf{Nine images in \(\F_3\)}}\\
+\midrule
+19&28&\multicolumn{9}{c}{\textemdash}\\
+29&36&\multicolumn{9}{c}{\textemdash}\\
+43&48&1&0&0&2&2&2&2&2&1\\
+71&84&0&1&1&0&2&2&1&1&1\\
+101&120&1&1&0&0&0&1&1&2&0\\
+113&132&0&0&1&0&2&0&0&1&0\\
+151&168&0&0&1&1&0&0&0&1&2\\
+157&156&1&1&1&0&1&0&2&2&1\\
+173&192&1&1&1&0&0&1&2&2&1\\
+179&204&0&1&0&2&1&2&0&1&0\\
+229&240&1&1&1&2&1&2&2&1&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The group orders have gcd four and the determinant is \(2\) modulo three.
+The numbers of irreducible factors of \(f,g,f-g\) are \(22,4,4\), and
+their contents are \(128,1,1\). There are \(30+1+2=33\) variables.
+The primes through 73 give 22 independent constraints. Hence
+\[
+              9\le \rk E_T(K)\le 33-22-2=9 .
+\]
+
+\parthead{Reproduce the extension in SageMath}
+Keep \code{reproduce.py}, \code{extend.py} and \code{progression.py}
+together. The first command writes a new file with the equation and all
+nine points. The archive includes a reference copy, \code{example63.json}.
+\begin{Commands}
+sage -python extend.py --index 63 --export fresh63.json
+sage -python extend.py --height 440 --odd-through 17 --jobs 4 > run.tsv
+diff -u extended.tsv run.tsv
+sage -python progression.py
+\end{Commands}
+The full run also checks the 11 matching pole multisets. Omit
+\texttt{-{}-jobs 4} to run serially. The final command verifies the finite
+inputs to the proof on the next three pages.
+
+\noteline{The extended run takes positive ordinates at \(x=2\) for speed.
+This can change a determinant's sign relative to Appendix B. The matrix rank is unchanged. \hyperref[app:newtable]{Appendix H} lists all
+184 additional certificates.}
+
+
+\chapterpage{An infinite sequence}{A uniform lower bound for infinitely many families}{app:infinite}
+We can go beyond the finite list without repeating a rank computation
+for each multiple. Write
+\[
+     T_n=z\,\frac{\eta(nP)}{\xi(nP)},\qquad E_n=E_{T_n}.
+\]
+Here \(n\) is the multiplier of \(P\), independent of the fourth
+coefficient in the search tuple. All reductions in this argument use
+the original model \eqref{eq:model}, before scaling to \(f,g\).
+
+\highlight{\st{Proposition.} For each positive integer \(n\equiv 3\)
+or \(7\pmod{10}\), the curve \(E_n\) is smooth over \(K=\Q(x)\) and
+\[
+ E_n(K)_{\tors}\cong\two,\qquad \rk E_n(K)\ge9 .
+\]
+Along \(n=3,7,13,17,23,27,\ldots\) the \(j\)-degrees strictly increase.
+Consequently the families in this sequence are pairwise inequivalent.}
+
+\parthead{Find reductions that repeat}
+For each pair \((p,x_0)\) below, specialize \(x\) to the integer \(x_0\),
+then reduce modulo \(p\). The auxiliary curve has good reduction, and
+the image \(\bar P\) of \(P\) has order exactly five. For every
+\(k\in\Z\), the reduction of \((3+10k)P\) is therefore \(3\bar P\).
+This makes the same ten reductions available for every such multiplier.
+
+At \(n=3\), take each unscaled ordinate with positive ratio of leading
+coefficients. The table gives the auxiliary coordinates, the order \(N\)
+of the reduced target curve, and the projections of the nine points by
+\(N/3\) as in \hyperref[sec:lower]{Section~6}. The row at 101 contributes
+only to the torsion test.
+\begin{center}
+\small
+\setlength{\tabcolsep}{6.7pt}
+\begin{tabular}{@{}rrrrr@{\hspace{16pt}}*{9}{c}@{}}
+\toprule
+\(p\)&\(x_0\)&\(\xi(\bar P)\)&\(\eta(\bar P)\)&\(N\)&
+  \multicolumn{9}{c}{\textbf{Nine images in \(\F_3\)}}\\
+\midrule
+79&40&31&47&96&1&0&2&1&2&0&1&1&1\\
+79&6&31&47&96&1&0&2&2&2&0&2&1&1\\
+101&38&79&83&116&\multicolumn{9}{c}{\textemdash}\\
+227&221&189&131&240&1&2&1&0&1&0&0&2&1\\
+373&340&225&228&408&1&0&0&1&2&0&2&0&1\\
+373&339&225&228&408&1&0&0&2&2&0&1&0&1\\
+397&332&292&178&384&1&2&1&1&1&0&0&1&2\\
+461&334&357&387&492&1&2&1&1&2&1&2&0&2\\
+577&575&392&314&564&1&2&2&0&0&0&2&1&0\\
+757&297&247&409&768&1&2&0&0&2&2&2&0&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+The nine rows have determinant \(1\) in \(\F_3\), and the ten orders
+have gcd \(4\). Different values of \(x_0\) are allowed because each row
+is obtained from a homomorphism on the same group \(E_n(K)\).
+
+\parthead{Why the signs need a proof}
+Equality of the reduced slopes fixes the nine abscissae. It leaves a
+sign choice for each ordinate. Reversing an entire column preserves
+invertibility, but changing individual entries independently can destroy
+it. The next page constructs the nine points so their signs agree across
+all ten reductions. \hyperref[app:growth]{Appendix G} then proves that
+the resulting sequence has no repetitions.
+
+\chapterpage{Uniform specialization}{Keep the nine signs consistent}{app:signs}
+Let \(W\) denote a variable point on \(\D\), with origin \(O\). Work
+over its function field \(K(\D)\). Define
+\[
+ Z(W)=3P+2W=P+2(P+W),\qquad
+ T(W)=z\,\frac{\eta(Z(W))}{\xi(Z(W))}.
+\]
+The coset argument of \hyperref[sec:coset]{Section~4} works over this
+larger field. Thus for the nine abscissae \(X_i\) of
+\hyperref[sec:nine]{Section~3} there exist \(Y_i(W)\in K(\D)\) satisfying
+\[
+ Y_i(W)^2=X_i(T(W))\bigl(X_i(T(W))-F(T(W))\bigr)
+                       \bigl(X_i(T(W))-G(T(W))\bigr).
+\]
+At \(W=O\) the right sides are regular and nonzero over \(K\), since
+\(T(O)=T_3\). The \(Y_i\) are regular there as well. Choose their
+signs once so that \(Y_i(O)\) are the unscaled ordinates used on
+page~\pageref{app:infinite}.
+
+\parthead{Extend the chosen signs to each reduction}
+Fix a listed pair \((p,x_0)\). Work over the local ring
+\(\mathcal A=\Z[x]_{(p,x-x_0)}\), whose residue field is \(\F_p\).
+The script \code{progression.py} checks that \(\delta\) and \(1-\delta\)
+are units and that \(P\) extends to an affine point. The projective
+model of \(\D\) is smooth. Its group law is a morphism over
+\(\mathcal A\) by \href{https://webspace.science.uu.nl/~meier007/TMF-Lecture.pdf\#page=25}{Meier, Theorem 3.18}.
+In particular, \(Z(W)\) is defined near the origin of the closed fiber.
+
+There \(3\bar P\) is affine with nonzero abscissa. The script verifies
+that the coefficients and denominators used in the \(X_i\) are regular
+and the denominators are units. In particular \(T_3\) avoids
+\(\pm r,\pm s\) modulo \(p\), and \(F(T_3),G(T_3),F(T_3)-G(T_3)\)
+are units. Thus each \(Y_i(W)^2\) is regular at this closed point.
+
+The local ring of the total space there is regular. Indeed, in the
+projective chart with ordinate \(1\) the equation is
+\(v=u(u+v)(u+\delta v)\) near \(u=v=0\). The derivative of the left
+side minus the right side with respect to \(v\) is a unit there, and
+\(p,x-x_0,u\) are regular parameters. A regular local ring is integrally
+closed (\href{https://stacks.math.columbia.edu/tag/0567}{Stacks Project,
+Lemma 10.157.5}). Each \(Y_i(W)\) satisfies a monic quadratic over the
+ring, so it too is regular there.
+
+\parthead{Specialize one global choice of points}
+The section \(W=5kP\) meets the origin of every listed closed fiber.
+Evaluating the regular functions at this section gives
+\[
+    T(5kP)=T_{3+10k},\qquad
+    Y_i(5kP)\equiv Y_i(O)\pmod{(p,x-x_0)} .
+\]
+The same holds for the abscissae and the two roots. Hence all the target
+curves are smooth, and the \emph{signed} matrix and all ten orders on
+page~\pageref{app:infinite} apply for every \(k\in\Z\).
+The gcd and determinant arguments of \hyperref[sec:lower]{Section~6}
+give the stated torsion and lower bound. Finally
+\(T_{-n}=-T_n\), and \(F,G\) are even in \(t\). Taking negative \(k\)
+therefore covers positive \(n\equiv7\pmod{10}\) as well.
+
+\highlight{\st{Example.} For \(k=-1\) we have \(W=-5P\) and
+\(Z(W)=3P-10P=-7P\). The curve obtained from \(-7P\) is the one at
+index 187, since \(E_{-7}=E_7\). For \(k=1\) we get \(13P\), index
+2157. The same ten reductions work for both curves despite their
+different \(j\)-degrees of 4608 and 16128.}
+
+\noteline{The group law over a base is discussed in L. Meier,
+\emph{From Elliptic Genera to Topological Modular Forms}, Section 3.4.
+The local calculation above uses only good reduction at the ten listed
+pairs.}
+
+
+\chapterpage{Growth of the degree}{Prove the families are distinct}{app:growth}
+For a rational function \(t\in K\), let \(h(t)\) be the maximum degree
+of its coprime numerator and denominator. Put \(h(\infty)=0\). We use this
+degree to separate the \(j\)-maps, independently of the finite search.
+
+\parthead{A bound on cancellation}
+Suppose \(\Psi\colon\PP^1_K\to\PP^1_K\) is given by two coprime forms
+of degree \(d\) in \(U,V\), with coefficients homogeneous of degree \(e\)
+in the two base coordinates after clearing denominators. Then
+\begin{equation}\label{eq:heightmap}
+  d\,h(t)-(2d-1)e\ \le\ h(\Psi(t))\ \le\ d\,h(t)+e .
+\end{equation}
+Substitute coprime homogeneous coordinates for \(t\). The raw degree is
+\(d\,h(t)+e\). The Sylvester matrix adjugate expresses the resultant
+times each of \(U^{2d-1},V^{2d-1}\) in the ideal of the two forms.
+Since the input coordinates are coprime, any common factor of the two
+outputs divides the resultant. Its degree is at most \(2de\), proving
+\eqref{eq:heightmap}, including cancellations at infinity.
+
+\parthead{Control the multiples of \(P\)}
+Write \(h_\xi(B)=h(\xi(B))\) on \(\D\), with \(h_\xi(O)=0\).
+Here \(h(\delta)=36\). The duplication formula
+\[
+     \xi(2B)=\frac{(\xi(B)^2-\delta)^2}
+                       {4\xi(B)(\xi(B)+1)(\xi(B)+\delta)}
+\]
+has \(d=4,\ e=72\). Thus \(-504\le h_\xi(2B)-4h_\xi(B)\le72\).
+Dividing by successive powers of four and summing gives a limit
+\[
+ \kappa(B)=\lim_{j\to\infty}4^{-j}h_\xi(2^j B),\qquad
+ h_\xi(B)-168\le\kappa(B)\le h_\xi(B)+24 .
+\]
+Multiplication by \(n\ne0\) has degree \(n^2\)
+(\href{https://stacks.math.columbia.edu/tag/0BFG}{Stacks Project,
+Lemma 39.9.8}). It descends through the degree-two quotient \(\xi\)
+by negation to a map of degree \(n^2\). For each fixed \(n\),
+\eqref{eq:heightmap} bounds \(h_\xi(nB)-n^2h_\xi(B)\) independently
+of \(B\). Taking \(B=2^jP\), dividing by \(4^j\) and passing to the limit
+gives \(\kappa(nP)=n^2\kappa(P)\). Four doublings give \(h_\xi(16P)=2048\).
+Hence \(\kappa(P)\ge(2048-168)/256=235/32>0\).
+
+\parthead{Pass to the \(j\)-map}
+Set \(\lambda_n=F(T_n)/G(T_n)\). With \(u=\xi(nP)\) we have
+\[
+ \lambda_n=\frac{(c^2-b^2)\bigl(z^2(u+1)(u+\delta)-a^2u\bigr)}
+                 {(c^2-a^2)\bigl(z^2(u+1)(u+\delta)-b^2u\bigr)} .
+\]
+The six coefficients in descending powers of \(u\) have degrees
+\(48,47,46,48,47,46\) after clearing denominators and removing their
+common factor. Thus \(d=2,\ e=48\) in \eqref{eq:heightmap}, which yields
+\[
+ 2n^2\kappa(P)-192\le h(\lambda_n)\le 2n^2\kappa(P)+384 .
+\]
+For \(m>n>0\) in the indicated residue classes, \(m^2-n^2\ge40\).
+Consequently \(h(\lambda_m)-h(\lambda_n)\ge80(235/32)-576=23/2>0\).
+The first \(j\)-degree is 768 and each equals \(6h(\lambda_n)\) by
+\eqref{eq:j}. This proves strict growth and completes the proposition.
+\hfill\(\square\)
+
+\noteline{\textbf{Scope.} The sequence gives infinitely many families of
+rank at least nine. Whether infinitely many have \emph{exactly} nine
+remains unresolved here. The upper bounds in this article apply to the
+individually certified rows.}
+
+
+
+\newcommand{\morecases}{\begin{center}\small
+\renewcommand{\arraystretch}{1.10}\setlength{\tabcolsep}{9pt}
+\begin{tabular}{r*{10}{>{$}r<{$}}r}
+\toprule
+\textbf{ID} & H & i & j & m & n & \deg j_E & \det_3 & b_0 & c_0 & p_* & \textbf{Rank}\\
+\midrule}
+\chapterpage{Extended catalogue}{The 184 additional certificates}{app:newtable}
+Reconstruct a row from \(Z=iP+jQ+mR+nS\) as in
+\hyperref[app:newexample]{Appendix D}. All rows have torsion order four.
+The determinant uses \(Y(2)>0\). In every case \(b_0-c_0-2=9\).
+The complete list of primes and pole orders is in \code{extended.tsv}.
+\morecases
+\rowcolor{Pale} 63 & 228 & 5 & 0 & 2 & 0 & 2640 & 2 & 33 & 22 & 73 & 9 \\
+64 & 232 & 1 & -4 & 4 & 0 & 2688 & 2 & 40 & 29 & 73 & 9 \\
+\rowcolor{Wash} 65 & 232 & 1 & 4 & 0 & 2 & 2688 & 2 & 34 & 23 & 97 & 9 \\
+66 & 232 & 3 & -4 & 4 & 0 & 2688 & 2 & 40 & 29 & 73 & 9 \\
+\rowcolor{Wash} 67 & 232 & 5 & -4 & 0 & 2 & 2688 & 2 & 34 & 23 & 73 & 9 \\
+68 & 244 & 1 & 4 & 2 & -2 & 2832 & 2 & 34 & 23 & 61 & 9 \\
+\rowcolor{Wash} 69 & 244 & 5 & -4 & 2 & -2 & 2832 & 2 & 34 & 23 & 73 & 9 \\
+70 & 248 & 1 & -4 & 4 & -2 & 2880 & 2 & 34 & 23 & 61 & 9 \\
+\rowcolor{Wash} 71 & 248 & 1 & 0 & 4 & -4 & 2880 & 2 & 38 & 27 & 97 & 9 \\
+72 & 248 & 1 & 2 & 2 & -4 & 2880 & 2 & 34 & 23 & 61 & 9 \\
+\rowcolor{Wash} 73 & 248 & 3 & -4 & 4 & -2 & 2880 & 1 & 34 & 23 & 73 & 9 \\
+74 & 248 & 3 & -2 & 2 & -4 & 2880 & 1 & 35 & 24 & 89 & 9 \\
+\rowcolor{Wash} 75 & 248 & 3 & 2 & 2 & 2 & 2880 & 2 & 37 & 26 & 89 & 9 \\
+76 & 248 & 5 & -2 & 2 & 2 & 2880 & 1 & 36 & 25 & 89 & 9 \\
+\rowcolor{Wash} 77 & 248 & 5 & 0 & 0 & 2 & 2880 & 1 & 33 & 22 & 61 & 9 \\
+78 & 252 & 1 & 2 & 0 & 4 & 2928 & 2 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 79 & 252 & 1 & 2 & 4 & 2 & 2928 & 2 & 35 & 24 & 61 & 9 \\
+80 & 252 & 3 & -6 & 0 & 0 & 2928 & 2 & 34 & 23 & 89 & 9 \\
+\rowcolor{Wash} 81 & 252 & 3 & -2 & 0 & 4 & 2928 & 2 & 34 & 23 & 61 & 9 \\
+82 & 252 & 3 & -2 & 4 & 2 & 2928 & 1 & 35 & 24 & 89 & 9 \\
+\rowcolor{Wash} 83 & 260 & 1 & 0 & 2 & 4 & 3024 & 2 & 34 & 23 & 73 & 9 \\
+84 & 260 & 1 & 0 & 6 & -2 & 3024 & 1 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 85 & 260 & 1 & 0 & 6 & 0 & 3024 & 2 & 33 & 22 & 61 & 9 \\
+86 & 260 & 3 & 0 & 2 & -4 & 3024 & 1 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 87 & 260 & 5 & 0 & 2 & -2 & 3024 & 2 & 35 & 24 & 89 & 9 \\
+88 & 264 & 3 & 0 & 0 & 4 & 3072 & 2 & 38 & 27 & 97 & 9 \\
+\rowcolor{Wash} 89 & 264 & 3 & 0 & 4 & 2 & 3072 & 1 & 33 & 22 & 73 & 9 \\
+90 & 268 & 1 & -2 & 4 & -4 & 3120 & 2 & 34 & 23 & 53 & 9 \\
+\rowcolor{Wash} 91 & 268 & 3 & 2 & 4 & 0 & 3120 & 1 & 33 & 22 & 61 & 9 \\
+92 & 268 & 5 & -2 & 4 & 0 & 3120 & 1 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 93 & 276 & 1 & 4 & 2 & 2 & 3216 & 2 & 33 & 22 & 61 & 9 \\
+94 & 276 & 5 & -4 & 2 & 2 & 3216 & 2 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 95 & 280 & 1 & -2 & 2 & 4 & 3264 & 2 & 33 & 22 & 73 & 9 \\
+96 & 280 & 1 & -2 & 6 & -2 & 3264 & 2 & 37 & 26 & 89 & 9 \\
+\rowcolor{Wash} 97 & 280 & 1 & -2 & 6 & 0 & 3264 & 1 & 33 & 22 & 61 & 9 \\
+\finishcases
+
+\clearpage
+\renewcommand{\runhead}{Extended catalogue}
+\phantomsection
+\pdfbookmark[2]{Indices 98 through 135}{table-plus-1}
+{\sffamily\bfseries\fontsize{16}{19}\selectfont\color{Night}
+\textcolor{Teal}{H}\hspace{.7em}Indices 98 through 135\par}
+The tuple gives \(Z=iP+jQ+mR+nS\). The substitution is \(T_Z=z\,\eta(Z)/\xi(Z)\).
+\morecases
+\rowcolor{Wash} 98 & 280 & 3 & -6 & 2 & 0 & 3264 & 1 & 33 & 22 & 53 & 9 \\
+99 & 284 & 1 & -6 & 0 & 0 & 3312 & 1 & 37 & 26 & 113 & 9 \\
+\rowcolor{Wash} 100 & 284 & 3 & 2 & 4 & -2 & 3312 & 1 & 35 & 24 & 89 & 9 \\
+101 & 284 & 5 & -6 & 0 & 0 & 3312 & 1 & 37 & 26 & 109 & 9 \\
+\rowcolor{Wash} 102 & 284 & 5 & -2 & 4 & -2 & 3312 & 2 & 35 & 24 & 73 & 9 \\
+103 & 292 & 5 & 0 & 2 & 2 & 3408 & 2 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 104 & 296 & 1 & 4 & 4 & 0 & 3456 & 2 & 38 & 27 & 61 & 9 \\
+105 & 296 & 5 & -4 & 4 & 0 & 3456 & 2 & 38 & 27 & 61 & 9 \\
+\rowcolor{Wash} 106 & 300 & 1 & 2 & 4 & -4 & 3504 & 2 & 34 & 23 & 97 & 9 \\
+107 & 300 & 3 & -6 & 0 & 2 & 3504 & 2 & 35 & 24 & 73 & 9 \\
+\rowcolor{Wash} 108 & 300 & 3 & -2 & 4 & -4 & 3504 & 2 & 34 & 23 & 61 & 9 \\
+109 & 308 & 1 & -4 & 2 & -4 & 3600 & 2 & 33 & 22 & 97 & 9 \\
+\rowcolor{Wash} 110 & 308 & 3 & -4 & 2 & -4 & 3600 & 2 & 33 & 22 & 97 & 9 \\
+111 & 312 & 1 & -6 & 2 & 0 & 3648 & 1 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 112 & 312 & 1 & -4 & 0 & 4 & 3648 & 1 & 38 & 27 & 61 & 9 \\
+113 & 312 & 1 & -4 & 4 & 2 & 3648 & 2 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 114 & 312 & 1 & 2 & 2 & 4 & 3648 & 1 & 33 & 22 & 61 & 9 \\
+115 & 312 & 1 & 2 & 6 & -2 & 3648 & 1 & 37 & 26 & 89 & 9 \\
+\rowcolor{Wash} 116 & 312 & 1 & 2 & 6 & 0 & 3648 & 1 & 33 & 22 & 73 & 9 \\
+117 & 312 & 1 & 4 & 4 & -2 & 3648 & 2 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 118 & 312 & 3 & -6 & 2 & -2 & 3648 & 2 & 38 & 27 & 89 & 9 \\
+119 & 312 & 3 & -4 & 0 & 4 & 3648 & 2 & 39 & 28 & 89 & 9 \\
+\rowcolor{Wash} 120 & 312 & 3 & -4 & 4 & 2 & 3648 & 1 & 33 & 22 & 53 & 9 \\
+121 & 312 & 3 & -2 & 2 & 4 & 3648 & 2 & 33 & 22 & 97 & 9 \\
+\rowcolor{Wash} 122 & 312 & 3 & -2 & 6 & -2 & 3648 & 2 & 37 & 26 & 73 & 9 \\
+123 & 312 & 3 & -2 & 6 & 0 & 3648 & 2 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 124 & 312 & 3 & 0 & 4 & -4 & 3648 & 1 & 41 & 30 & 109 & 9 \\
+125 & 312 & 3 & 4 & 0 & 0 & 3648 & 1 & 39 & 28 & 149 & 9 \\
+\rowcolor{Wash} 126 & 312 & 5 & -6 & 2 & 0 & 3648 & 1 & 33 & 22 & 89 & 9 \\
+127 & 312 & 5 & -4 & 4 & -2 & 3648 & 2 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 128 & 312 & 5 & 0 & 4 & 0 & 3648 & 1 & 35 & 24 & 89 & 9 \\
+129 & 312 & 7 & -4 & 0 & 0 & 3648 & 2 & 42 & 31 & 97 & 9 \\
+\rowcolor{Wash} 130 & 316 & 5 & 2 & 0 & 0 & 3696 & 1 & 34 & 23 & 101 & 9 \\
+131 & 316 & 7 & -2 & 0 & 0 & 3696 & 1 & 34 & 23 & 89 & 9 \\
+\rowcolor{Wash} 132 & 324 & 3 & 0 & 2 & 4 & 3792 & 2 & 33 & 22 & 73 & 9 \\
+133 & 324 & 3 & 0 & 6 & -2 & 3792 & 2 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 134 & 324 & 3 & 0 & 6 & 0 & 3792 & 2 & 33 & 22 & 61 & 9 \\
+135 & 328 & 5 & 0 & 4 & -2 & 3840 & 2 & 33 & 22 & 61 & 9 \\
+\finishcases
+
+\clearpage
+\renewcommand{\runhead}{Extended catalogue}
+\phantomsection
+\pdfbookmark[2]{Indices 136 through 173}{table-plus-2}
+{\sffamily\bfseries\fontsize{16}{19}\selectfont\color{Night}
+\textcolor{Teal}{H}\hspace{.7em}Indices 136 through 173\par}
+The tuple gives \(Z=iP+jQ+mR+nS\). The substitution is \(T_Z=z\,\eta(Z)/\xi(Z)\).
+\morecases
+\rowcolor{Wash} 136 & 332 & 1 & -6 & 0 & 2 & 3888 & 1 & 35 & 24 & 73 & 9 \\
+137 & 332 & 5 & -6 & 0 & 2 & 3888 & 1 & 36 & 25 & 89 & 9 \\
+\rowcolor{Wash} 138 & 340 & 3 & 4 & 2 & 0 & 3984 & 2 & 34 & 23 & 97 & 9 \\
+139 & 340 & 7 & -4 & 2 & 0 & 3984 & 2 & 34 & 23 & 89 & 9 \\
+\rowcolor{Wash} 140 & 344 & 1 & -6 & 2 & -2 & 4032 & 1 & 38 & 27 & 73 & 9 \\
+141 & 344 & 3 & -6 & 2 & 2 & 4032 & 2 & 37 & 26 & 89 & 9 \\
+\rowcolor{Wash} 142 & 344 & 3 & 2 & 2 & -4 & 4032 & 1 & 34 & 23 & 89 & 9 \\
+143 & 344 & 5 & -6 & 2 & -2 & 4032 & 1 & 38 & 27 & 73 & 9 \\
+\rowcolor{Wash} 144 & 344 & 5 & -2 & 2 & -4 & 4032 & 1 & 35 & 24 & 89 & 9 \\
+145 & 344 & 5 & 2 & 2 & 0 & 4032 & 1 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 146 & 344 & 7 & -2 & 2 & 0 & 4032 & 2 & 33 & 22 & 73 & 9 \\
+147 & 348 & 3 & 2 & 0 & 4 & 4080 & 1 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 148 & 348 & 3 & 2 & 4 & 2 & 4080 & 1 & 35 & 24 & 73 & 9 \\
+149 & 348 & 5 & -2 & 0 & 4 & 4080 & 1 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 150 & 348 & 5 & -2 & 4 & 2 & 4080 & 2 & 35 & 24 & 73 & 9 \\
+151 & 356 & 1 & 0 & 6 & -4 & 4176 & 1 & 34 & 23 & 89 & 9 \\
+\rowcolor{Wash} 152 & 356 & 1 & 0 & 6 & 2 & 4176 & 2 & 33 & 22 & 53 & 9 \\
+153 & 360 & 1 & -4 & 4 & -4 & 4224 & 1 & 39 & 28 & 97 & 9 \\
+\rowcolor{Wash} 154 & 360 & 3 & -4 & 4 & -4 & 4224 & 1 & 39 & 28 & 73 & 9 \\
+155 & 360 & 3 & 4 & 0 & 2 & 4224 & 2 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 156 & 360 & 7 & -4 & 0 & 2 & 4224 & 1 & 33 & 22 & 73 & 9 \\
+157 & 364 & 3 & -6 & 4 & 0 & 4272 & 2 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 158 & 364 & 5 & 2 & 0 & 2 & 4272 & 2 & 35 & 24 & 73 & 9 \\
+159 & 364 & 7 & -2 & 0 & 2 & 4272 & 1 & 35 & 24 & 73 & 9 \\
+\rowcolor{Wash} 160 & 372 & 1 & -4 & 2 & 4 & 4368 & 1 & 33 & 22 & 61 & 9 \\
+161 & 372 & 1 & -4 & 6 & -2 & 4368 & 1 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 162 & 372 & 1 & -4 & 6 & 0 & 4368 & 1 & 33 & 22 & 89 & 9 \\
+163 & 372 & 1 & 4 & 2 & -4 & 4368 & 2 & 33 & 22 & 97 & 9 \\
+\rowcolor{Wash} 164 & 372 & 3 & -4 & 2 & 4 & 4368 & 1 & 33 & 22 & 53 & 9 \\
+165 & 372 & 3 & -4 & 6 & -2 & 4368 & 2 & 33 & 22 & 73 & 9 \\
+\rowcolor{Wash} 166 & 372 & 3 & -4 & 6 & 0 & 4368 & 2 & 33 & 22 & 53 & 9 \\
+167 & 372 & 3 & 4 & 2 & -2 & 4368 & 2 & 34 & 23 & 61 & 9 \\
+\rowcolor{Wash} 168 & 372 & 5 & -4 & 2 & -4 & 4368 & 2 & 33 & 22 & 89 & 9 \\
+169 & 372 & 7 & -4 & 2 & -2 & 4368 & 2 & 34 & 23 & 61 & 9 \\
+\rowcolor{Wash} 170 & 376 & 1 & -6 & 2 & 2 & 4416 & 1 & 37 & 26 & 89 & 9 \\
+171 & 376 & 1 & -2 & 6 & -4 & 4416 & 1 & 33 & 22 & 89 & 9 \\
+\rowcolor{Wash} 172 & 376 & 1 & -2 & 6 & 2 & 4416 & 1 & 37 & 26 & 89 & 9 \\
+173 & 376 & 1 & 0 & 4 & 4 & 4416 & 1 & 38 & 27 & 73 & 9 \\
+\finishcases
+
+\clearpage
+\renewcommand{\runhead}{Extended catalogue}
+\phantomsection
+\pdfbookmark[2]{Indices 174 through 211}{table-plus-3}
+{\sffamily\bfseries\fontsize{16}{19}\selectfont\color{Night}
+\textcolor{Teal}{H}\hspace{.7em}Indices 174 through 211\par}
+The tuple gives \(Z=iP+jQ+mR+nS\). The substitution is \(T_Z=z\,\eta(Z)/\xi(Z)\).
+\morecases
+\rowcolor{Wash} 174 & 376 & 1 & 4 & 0 & 4 & 4416 & 1 & 38 & 27 & 89 & 9 \\
+175 & 376 & 1 & 4 & 4 & 2 & 4416 & 2 & 34 & 23 & 53 & 9 \\
+\rowcolor{Wash} 176 & 376 & 5 & -6 & 2 & 2 & 4416 & 1 & 37 & 26 & 73 & 9 \\
+177 & 376 & 5 & -4 & 0 & 4 & 4416 & 2 & 39 & 28 & 89 & 9 \\
+\rowcolor{Wash} 178 & 376 & 5 & -4 & 4 & 2 & 4416 & 2 & 33 & 22 & 73 & 9 \\
+179 & 376 & 5 & 2 & 2 & -2 & 4416 & 2 & 38 & 27 & 61 & 9 \\
+\rowcolor{Wash} 180 & 376 & 7 & -2 & 2 & -2 & 4416 & 1 & 38 & 27 & 73 & 9 \\
+181 & 380 & 1 & 6 & 0 & 0 & 4464 & 2 & 37 & 26 & 101 & 9 \\
+\rowcolor{Wash} 182 & 380 & 3 & -6 & 4 & -2 & 4464 & 1 & 35 & 24 & 53 & 9 \\
+183 & 380 & 7 & -6 & 0 & 0 & 4464 & 1 & 37 & 26 & 137 & 9 \\
+\rowcolor{Wash} 184 & 388 & 5 & 0 & 2 & -4 & 4560 & 1 & 33 & 22 & 61 & 9 \\
+185 & 392 & 5 & 0 & 0 & 4 & 4608 & 1 & 38 & 27 & 101 & 9 \\
+\rowcolor{Wash} 186 & 392 & 5 & 0 & 4 & 2 & 4608 & 1 & 33 & 22 & 89 & 9 \\
+\rowcolor{Pale} 187 & 392 & 7 & 0 & 0 & 0 & 4608 & 2 & 42 & 31 & 157 & 9 \\
+\rowcolor{Wash} 188 & 396 & 1 & -6 & 4 & 0 & 4656 & 2 & 33 & 22 & 73 & 9 \\
+189 & 396 & 1 & -2 & 4 & 4 & 4656 & 1 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 190 & 396 & 3 & 2 & 4 & -4 & 4656 & 2 & 34 & 23 & 61 & 9 \\
+191 & 396 & 5 & -6 & 4 & 0 & 4656 & 1 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 192 & 396 & 5 & -2 & 4 & -4 & 4656 & 1 & 34 & 23 & 61 & 9 \\
+193 & 404 & 3 & 4 & 2 & 2 & 4752 & 2 & 34 & 23 & 53 & 9 \\
+\rowcolor{Wash} 194 & 404 & 7 & -4 & 2 & 2 & 4752 & 2 & 33 & 22 & 61 & 9 \\
+195 & 408 & 1 & 2 & 6 & -4 & 4800 & 1 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 196 & 408 & 1 & 2 & 6 & 2 & 4800 & 1 & 37 & 26 & 89 & 9 \\
+197 & 408 & 1 & 6 & 2 & 0 & 4800 & 2 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 198 & 408 & 3 & -2 & 6 & -4 & 4800 & 1 & 33 & 22 & 73 & 9 \\
+199 & 408 & 3 & -2 & 6 & 2 & 4800 & 2 & 37 & 26 & 89 & 9 \\
+\rowcolor{Wash} 200 & 408 & 3 & 2 & 2 & 4 & 4800 & 2 & 34 & 23 & 61 & 9 \\
+201 & 408 & 3 & 2 & 6 & -2 & 4800 & 1 & 37 & 26 & 73 & 9 \\
+\rowcolor{Wash} 202 & 408 & 3 & 2 & 6 & 0 & 4800 & 2 & 33 & 22 & 73 & 9 \\
+203 & 408 & 5 & -2 & 2 & 4 & 4800 & 1 & 33 & 22 & 53 & 9 \\
+\rowcolor{Wash} 204 & 408 & 5 & -2 & 6 & -2 & 4800 & 1 & 37 & 26 & 109 & 9 \\
+205 & 408 & 5 & -2 & 6 & 0 & 4800 & 2 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 206 & 408 & 5 & 2 & 2 & 2 & 4800 & 1 & 37 & 26 & 89 & 9 \\
+207 & 408 & 7 & -6 & 2 & 0 & 4800 & 2 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 208 & 408 & 7 & -2 & 2 & 2 & 4800 & 1 & 37 & 26 & 97 & 9 \\
+209 & 412 & 1 & -6 & 4 & -2 & 4848 & 1 & 35 & 24 & 73 & 9 \\
+\rowcolor{Wash} 210 & 412 & 5 & -6 & 4 & -2 & 4848 & 1 & 35 & 24 & 61 & 9 \\
+211 & 420 & 1 & 0 & 2 & -6 & 4944 & 1 & 33 & 22 & 89 & 9 \\
+\finishcases
+
+\clearpage
+\renewcommand{\runhead}{Extended catalogue}
+\phantomsection
+\pdfbookmark[2]{Indices 212 through 241 and five odd multiples}{table-plus-4}
+{\sffamily\bfseries\fontsize{16}{19}\selectfont\color{Night}
+\textcolor{Teal}{H}\hspace{.7em}Indices 212 through 241 and five odd multiples\par}
+Index 241 completes the search through \(H=440\). The final five rows are
+the separately tested multiples of \(P\). The remaining indices above 241
+were outside this calculation.
+\morecases
+\rowcolor{Wash} 212 & 420 & 3 & 0 & 6 & -4 & 4944 & 1 & 33 & 22 & 61 & 9 \\
+213 & 420 & 3 & 0 & 6 & 2 & 4944 & 1 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 214 & 420 & 7 & 0 & 2 & 0 & 4944 & 1 & 33 & 22 & 89 & 9 \\
+215 & 424 & 1 & 4 & 4 & -4 & 4992 & 2 & 39 & 28 & 73 & 9 \\
+\rowcolor{Wash} 216 & 424 & 3 & 4 & 4 & 0 & 4992 & 1 & 39 & 28 & 61 & 9 \\
+217 & 424 & 5 & -4 & 4 & -4 & 4992 & 1 & 39 & 28 & 89 & 9 \\
+\rowcolor{Wash} 218 & 424 & 7 & -4 & 4 & 0 & 4992 & 1 & 39 & 28 & 89 & 9 \\
+219 & 428 & 1 & 2 & 4 & 4 & 5040 & 1 & 34 & 23 & 73 & 9 \\
+\rowcolor{Wash} 220 & 428 & 1 & 6 & 0 & 2 & 5040 & 1 & 35 & 24 & 73 & 9 \\
+221 & 428 & 3 & -2 & 4 & 4 & 5040 & 1 & 33 & 22 & 89 & 9 \\
+\rowcolor{Wash} 222 & 428 & 5 & 2 & 4 & 0 & 5040 & 2 & 33 & 22 & 53 & 9 \\
+223 & 428 & 7 & -6 & 0 & 2 & 5040 & 1 & 37 & 26 & 73 & 9 \\
+\rowcolor{Wash} 224 & 428 & 7 & -2 & 4 & 0 & 5040 & 2 & 33 & 22 & 61 & 9 \\
+225 & 436 & 1 & 4 & 2 & 4 & 5136 & 1 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 226 & 436 & 1 & 4 & 6 & -2 & 5136 & 2 & 33 & 22 & 73 & 9 \\
+227 & 436 & 1 & 4 & 6 & 0 & 5136 & 2 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 228 & 436 & 5 & -4 & 2 & 4 & 5136 & 2 & 33 & 22 & 61 & 9 \\
+229 & 436 & 5 & -4 & 6 & -2 & 5136 & 2 & 34 & 23 & 61 & 9 \\
+\rowcolor{Wash} 230 & 436 & 5 & -4 & 6 & 0 & 5136 & 1 & 33 & 22 & 61 & 9 \\
+231 & 440 & 1 & -2 & 2 & -6 & 5184 & 2 & 37 & 26 & 89 & 9 \\
+\rowcolor{Wash} 232 & 440 & 1 & 0 & 0 & 6 & 5184 & 1 & 38 & 27 & 61 & 9 \\
+233 & 440 & 1 & 0 & 8 & -2 & 5184 & 1 & 33 & 22 & 89 & 9 \\
+\rowcolor{Wash} 234 & 440 & 1 & 6 & 2 & -2 & 5184 & 1 & 38 & 27 & 97 & 9 \\
+235 & 440 & 3 & -6 & 2 & -4 & 5184 & 1 & 33 & 22 & 89 & 9 \\
+\rowcolor{Wash} 236 & 440 & 3 & 0 & 4 & 4 & 5184 & 2 & 41 & 30 & 101 & 9 \\
+237 & 440 & 3 & 4 & 4 & -2 & 5184 & 1 & 33 & 22 & 61 & 9 \\
+\rowcolor{Wash} 238 & 440 & 5 & 0 & 4 & -4 & 5184 & 2 & 41 & 30 & 97 & 9 \\
+239 & 440 & 7 & -6 & 2 & -2 & 5184 & 2 & 38 & 27 & 73 & 9 \\
+\rowcolor{Wash} 240 & 440 & 7 & -4 & 4 & -2 & 5184 & 2 & 33 & 22 & 97 & 9 \\
+241 & 440 & 7 & 0 & 0 & 2 & 5184 & 1 & 33 & 22 & 61 & 9 \\
+\midrule
+\rowcolor{Wash} 510 & 648 & 9 & 0 & 0 & 0 & 7680 & 1 & 42 & 31 & 101 & 9 \\
+1112 & 968 & 11 & 0 & 0 & 0 & 11520 & 1 & 50 & 39 & 229 & 9 \\
+\rowcolor{Pale} 2157 & 1352 & 13 & 0 & 0 & 0 & 16128 & 1 & 50 & 39 & 197 & 9 \\
+3769 & 1800 & 15 & 0 & 0 & 0 & 21504 & 1 & 48 & 37 & 197 & 9 \\
+\rowcolor{Pale} 6217 & 2312 & 17 & 0 & 0 & 0 & 27648 & 2 & 56 & 45 & 181 & 9 \\
+\finishcases
+\noteline{The highlighted rows in Appendix H mark the worked example \(5P+2R\)
+and the additional members \(7P,13P,17P\) of the sequence proved in
+\hyperref[app:infinite]{Appendix E}. The first member \(3P\) is index 07.}
+\end{document}
